@@ -38,6 +38,7 @@ const SHEETS = {
   partner: 'Partner Applications',
   feedback: 'FEEDBACK - Live Threat Snapshot',
   training: 'Training Requests',
+  download: 'Course Downloads',
 };
 
 /** Column headers for each tab, in order. Keep in sync with the payloads in index.html. */
@@ -61,6 +62,7 @@ const HEADERS = {
     'Goals', 'First Name', 'Last Name', 'Email', 'Phone', 'Company', 'Job Title', 'Country/Region',
     'Referral Source', 'Source Page',
   ],
+  download: ['Timestamp', 'Reference', 'Course Code', 'Course Name', 'Name', 'Phone', 'Email', 'Organization', 'Source Page'],
   partner: [
     'Timestamp', 'Partner Type', 'Company Name', 'Website', 'Company LinkedIn', 'Country', 'City',
     'Company Type', 'Company Size', 'Year Established', 'Contact Person', 'Designation',
@@ -97,6 +99,8 @@ function doPost(e) {
       handleFeedback(payload);
     } else if (formType === 'training') {
       handleTraining(payload);
+    } else if (formType === 'download') {
+      handleDownload(payload);
     } else {
       logUnknown(payload);
     }
@@ -265,6 +269,17 @@ function handleTraining(payload) {
     clip(payload.referralSource, 60), clip(payload.sourcePage, 300),
   ]);
   notify('New training request: ' + clip(payload.company, 120), payload.email, []);
+}
+
+function handleDownload(payload) {
+  if (payload.companyWebsite) return; // honeypot
+  const sheet = getOrCreateSheet(SHEETS.download, HEADERS.download);
+  safeAppend(sheet, [
+    new Date(), clip(payload.reference, 40), clip(payload.courseCode, 20), clip(payload.courseName, 200),
+    clip(payload.name, 160), clip(payload.phone, 40), clip(payload.email, 160), clip(payload.organization, 160),
+    clip(payload.sourcePage, 300),
+  ]);
+  notify('Course download: ' + clip(payload.courseCode, 20) + ' - ' + clip(payload.organization, 120), payload.email, []);
 }
 
 function handleRfp(payload) {

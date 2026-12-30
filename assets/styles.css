@@ -696,3 +696,10 @@ body.loc-lock{overflow:hidden}
 .mega-foot p{margin-right:auto;}
 @media(max-width:560px){.prog-grid{grid-template-columns:1fr;}}
 #page-training-request .field-section h4{margin-bottom:10px;}
+.track-actions{display:flex;flex-wrap:wrap;gap:10px;}
+.dl-dialog{width:min(440px, calc(100vw - 32px));max-height:calc(100vh - 32px);overflow-y:auto;border:1px solid var(--line);border-radius:6px;padding:28px;color:var(--text);box-shadow:0 18px 40px rgba(14,26,43,.25);}
+.dl-dialog::backdrop{background:rgba(14,26,43,.6);}
+.dl-close{position:absolute;top:10px;right:14px;background:none;border:none;font-size:26px;line-height:1;color:var(--steel);}
+.dl-dialog h3{font-size:20px;margin:0 24px 6px 0;}
+.dl-course{color:var(--cyan-dark);font-size:13.5px;font-weight:600;margin-bottom:18px;}
+#dlReady p{margin-bottom:16px;}

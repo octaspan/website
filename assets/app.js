@@ -623,6 +623,55 @@ if(document.getElementById('trainingForm')){
 })();
 }
 
+/* ---------------- COURSE DETAILS DOWNLOAD ---------------- */
+if(document.getElementById('downloadForm')){
+(function(){
+  const dialog = document.getElementById('downloadDialog');
+  const form = document.getElementById('downloadForm');
+  const ready = document.getElementById('dlReady');
+  const msgEl = document.getElementById('dlMsg');
+  const link = document.getElementById('dlLink');
+  const fail = (m)=>{ msgEl.textContent = m; msgEl.className = 'nl-msg show err'; };
+  let course = null;
+
+  document.querySelectorAll('[data-download]').forEach(b=>b.addEventListener('click', ()=>{
+    const code = b.dataset.download;
+    course = { code, name: b.closest('.track').querySelector('.track-title strong').textContent };
+    document.getElementById('dlCourse').textContent = code + ' · ' + course.name;
+    link.href = 'assets/courses/' + code + '.pdf';
+    link.setAttribute('download', code + '.pdf');
+    msgEl.textContent = ''; msgEl.className = 'nl-msg';
+    form.style.display = 'block'; ready.style.display = 'none';
+    dialog.showModal(); // typed details stay filled in for the next course
+  }));
+  document.getElementById('dlClose').addEventListener('click', ()=> dialog.close());
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    msgEl.textContent = ''; msgEl.className = 'nl-msg';
+    const fd = new FormData(form);
+    if(fd.get('companyWebsite')){ return; } // honeypot
+    const v = (k)=> String(fd.get(k)||'').trim();
+    if(['name','phone','email','organization'].some(k=>!v(k))) return fail(tr('Please complete all required fields before submitting.'));
+    if(!/^\S+@\S+\.\S+$/.test(v('email'))) return fail(tr('Please enter a valid email address.'));
+    if(v('phone').replace(/\D/g,'').length < 7) return fail(tr('Please enter a valid phone number.'));
+    if(!document.getElementById('dlPrivacy').checked) return fail(tr('Please accept the Privacy Policy to continue.'));
+
+    const btn = document.getElementById('dlSubmitBtn');
+    btn.disabled = true; btn.textContent = tr('Sending...');
+    const result = await submitToSheets({
+      formType:'download', reference: refNumber('DL'), courseCode: course.code, courseName: course.name,
+      name: v('name'), phone: v('phone'), email: v('email'), organization: v('organization'),
+      sourcePage:'courses.html', submittedAt: new Date().toISOString()
+    });
+    btn.disabled = false; btn.textContent = tr('Get the PDF');
+    if(!result.ok) return fail(result.message);
+    form.style.display = 'none'; ready.style.display = 'block';
+    link.click();
+  });
+})();
+}
+
 /* ---------------- Practice areas slider ---------------- */
 (function(){
   const slider = document.getElementById('practiceSlider');
