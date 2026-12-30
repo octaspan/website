@@ -129,13 +129,31 @@ function buildMobileAccordions(){
     {title:'What We Do', href:'services.html', links:['Cyber Defense','Analytics & Automation','Cloud & Data Security','Identity Protection','Applications & DevSecOps Pipeline','Infrastructure & Zero Trust Architecture','Consulting & Strategy','Threat Intelligence']},
     {title:'Our Thinking', href:'insights.html', links:['Overview','Featured Research','Reports & Survey','Banking','Telecom']},
     {title:'Knowledge Hub', href:'knowledge.html', links:['Case Studies','Whitepapers & Research Reports','Infographics','Video Content','Podcasts','Free Tools','Downloadable Guides']},
-    {title:'Courses', href:'courses.html', links:['Explore Certification Programs','Featured Courses','Corporate Training','Short Workshops','Free Webinars and Workshop','Learning Paths']},
+    {title:'Training', href:'courses.html', links:[
+      ['View the training catalog','courses.html#catalog'],
+      ['Cyber Readiness','courses.html#fnd-101'],
+      ['SOC & Detection Engineering','courses.html#def-401'],
+      ['Forensics & Threat Hunting','courses.html#dfr-505'],
+      ['Penetration Testing','courses.html#off-502'],
+      ['ICS/OT Defense','courses.html#ics-450'],
+      ['Cloud Security','courses.html#cld-510'],
+      ['AI & LLM Security','courses.html#aix-520'],
+      ['Architecture & Zero Trust','courses.html#arc-530'],
+      ['GRC Practice','courses.html#gov-310'],
+      ['Cyber Risk','courses.html#rsk-320'],
+      ['Security Audit','courses.html#asr-330'],
+      ['Compliance Readiness','courses.html#asr-340'],
+      ['Privacy & Data Protection','courses.html#prv-350'],
+      ['Resilience & Continuity','courses.html#res-360'],
+      ['Security Manager & CISO','courses.html#ldr-370'],
+      ['Board Tabletop','courses.html#ldr-701'],
+      ['Learning Paths','courses.html#paths'],['Corporate Training','courses.html?tab=corporate']]},
   ];
   sections.forEach(sec=>{
     const div = document.createElement('div');
     div.className = 'mobile-acc';
     div.innerHTML = `<button type="button">${sec.title}<span class="caret"></span></button>
-      <div class="mobile-acc-panel">${sec.links.map(l=>`<a href="${sec.href}">${l}</a>`).join('')}</div>`;
+      <div class="mobile-acc-panel">${sec.links.map(l=>Array.isArray(l) ? `<a href="${l[1]}">${l[0]}</a>` : `<a href="${sec.href}">${l}</a>`).join('')}</div>`;
     div.querySelector('button').addEventListener('click', ()=> div.classList.toggle('open'));
     holder.appendChild(div);
   });
@@ -168,6 +186,22 @@ function tileScrollTo(elId){
   const el = document.getElementById(elId);
   if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
+
+/* ---------------- Training catalog: open the track named in the URL ---------------- */
+function openTrackFromHash(){
+  const el = location.hash && document.getElementById(location.hash.slice(1));
+  if(!el || !el.classList.contains('track')) return;
+  el.open = true;
+  el.scrollIntoView({block:'start'});
+}
+window.addEventListener('hashchange', openTrackFromHash);
+window.addEventListener('load', openTrackFromHash);
+// Same-page links: close the menus, and reopen a track even if the hash is unchanged
+document.addEventListener('click', (e)=>{
+  if(!e.target.closest('a[href^="courses.html#"]')) return;
+  closeAllMega(); closeDrawer();
+  setTimeout(openTrackFromHash, 0);
+});
 
 /* ---------------- Services matrix accordion ---------------- */
 document.querySelectorAll('.matrix-row').forEach(row=>{
