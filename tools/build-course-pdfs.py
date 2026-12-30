@@ -20,6 +20,9 @@ table{width:100%;border-collapse:collapse;font-size:9.5pt;} th,td{border:1px sol
 th{background:#ECF1F7;-webkit-print-color-adjust:exact;print-color-adjust:exact;} tr{break-inside:avoid;}
 .note{margin-top:18px;padding-top:10px;border-top:2px solid #0083A3;font-size:8.5pt;color:#5B6B85;break-inside:avoid;}
 '''
+CSS += (':root{--ink:#0E1A2B;--navy:#132A46;--cyan-dark:#0083A3;--paper:#F6F8FB;--paper-alt:#ECF1F7;--line:#D9E1EC;--steel:#5B6B85;'
+        "--amber:#D9902E;--radius:3px;--font-serif:'Source Serif 4',Georgia,serif;}" + (root / 'assets/diagrams.css').read_text(encoding='utf-8')
+        + '.dg{break-inside:avoid;margin-top:16px;} .dg-flow{grid-template-columns:repeat(3,minmax(0,1fr));} .dg-flow li+li::before{content:none;} .dg-heat th,.dg-heat td{border:0;font-size:7.5pt;padding:6px 2px;}')
 NOTE = ('Programme outline. Labs, durations and access terms are confirmed at scoping. Standards and regulation mappings are '
         'indicative, not legal advice, and do not imply accreditation or endorsement by any standards body or regulator.<br>'
         '<strong>Octaspan Cybersecurity Solutions</strong> · www.octaspan.com · Enquiries@Octaspan.com')
@@ -35,6 +38,7 @@ with sync_playwright() as p:
         name: t.querySelector('.track-title strong').innerHTML,
         tagline: t.querySelector('.track-title span').innerHTML,
         facts: t.querySelector('.track-facts').innerHTML,
+        diagram: t.querySelector('figure.dg').outerHTML,
         tables: [...t.querySelectorAll('.table-scroll')].map(x => x.innerHTML),
         strip: t.querySelector('.track-strip').innerHTML }))''')
     out = browser.new_page()
@@ -42,7 +46,7 @@ with sync_playwright() as p:
         out.set_content(f'''<!doctype html><meta charset="utf-8"><title>{t['code']} {t['name']}</title><style>{CSS}</style>
 <header><img src="{logo}" alt="Octaspan"><span>Course details</span></header>
 <div class="code">{t['code']}</div><h1>{t['name']}</h1><p class="tagline">{t['tagline']}</p>
-<dl>{t['facts']}</dl><h2>Syllabus</h2>{t['tables'][0]}<h2>Delivery options</h2>{t['tables'][1]}
+<dl>{t['facts']}</dl>{t['diagram']}<h2>Syllabus</h2>{t['tables'][0]}<h2>Delivery options</h2>{t['tables'][1]}
 <h2>Standards and regulations</h2><dl>{t['strip']}</dl><p class="note">{NOTE}</p>''', wait_until='load')
         out.pdf(path=str(root / f"assets/courses/{t['code']}.pdf"), prefer_css_page_size=True, print_background=True)
     browser.close()
