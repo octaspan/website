@@ -86,6 +86,7 @@ function doPost(e) {
     lock.waitLock(30000); // serialize concurrent submissions so rows never interleave
     const payload = JSON.parse(e.postData.contents);
     const formType = payload.formType;
+    delete payload.receivedAt; // only the migration sets this
 
     if (formType === 'newsletter') {
       handleNewsletter(payload);
@@ -117,7 +118,7 @@ function doPost(e) {
 /** Lets you open the Web App URL directly in a browser to confirm it's live. */
 function doGet() {
   return ContentService.createTextOutput(
-    'Octaspan form-intake endpoint is live (v3 - feedback + Gmail label). POST only.'
+    'Octaspan form-intake endpoint is live (v4 - training requests + course downloads). POST only.'
   ).setMimeType(ContentService.MimeType.TEXT);
 }
 
@@ -260,26 +261,79 @@ function handleContact(payload) {
 
 function handleTraining(payload) {
   if (payload.companyWebsite) return; // honeypot
-  const sheet = getOrCreateSheet(SHEETS.training, HEADERS.training);
+  const sheet = getReadableSheet('training');
   safeAppend(sheet, [
-    new Date(), clip(payload.reference, 40), clip((payload.programs || []).join('; '), 2000),
+    payload.receivedAt || new Date(), clip(payload.reference, 40), clip((payload.programs || []).join('; '), 2000),
     clip(payload.format, 60), clip(payload.learners, 10), clip(payload.level, 60), clip(payload.timing, 60),
     clip(payload.goals, 3000), clip(payload.firstName, 80), clip(payload.lastName, 80), clip(payload.email, 160),
     clip(payload.phone, 40), clip(payload.company, 160), clip(payload.jobTitle, 120), clip(payload.country, 60),
     clip(payload.referralSource, 60), clip(payload.sourcePage, 300),
   ]);
-  notify('New training request: ' + clip(payload.company, 120), payload.email, []);
+  if (!payload.receivedAt) notify('New training request: ' + clip(payload.company, 120), payload.email, []);
 }
 
 function handleDownload(payload) {
   if (payload.companyWebsite) return; // honeypot
-  const sheet = getOrCreateSheet(SHEETS.download, HEADERS.download);
+  const sheet = getReadableSheet('download');
   safeAppend(sheet, [
-    new Date(), clip(payload.reference, 40), clip(payload.courseCode, 20), clip(payload.courseName, 200),
+    payload.receivedAt || new Date(), clip(payload.reference, 40), clip(payload.courseCode, 20), clip(payload.courseName, 200),
     clip(payload.name, 160), clip(payload.phone, 40), clip(payload.email, 160), clip(payload.organization, 160),
     clip(payload.sourcePage, 300),
   ]);
-  notify('Course download: ' + clip(payload.courseCode, 20) + ' - ' + clip(payload.organization, 120), payload.email, []);
+  if (!payload.receivedAt) notify('Course download: ' + clip(payload.courseCode, 20) + ' - ' + clip(payload.organization, 120), payload.email, []);
+}
+
+/** Column widths in pixels for the two training tabs, in HEADERS order. */
+const WIDTHS = {
+  download: [140, 110, 110, 300, 160, 130, 220, 200, 110],
+  training: [140, 110, 320, 150, 80, 170, 130, 320, 110, 110, 220, 130, 180, 150, 120, 130, 180],
+};
+
+/** Returns the tab for training requests or course downloads, laid out for reading. */
+function getReadableSheet(kind) {
+  const isNew = !getSpreadsheet().getSheetByName(SHEETS[kind]);
+  const sheet = getOrCreateSheet(SHEETS[kind], HEADERS[kind]);
+  if (isNew) formatTab(sheet, kind);
+  return sheet;
+}
+
+function formatTab(sheet, kind) {
+  const widths = WIDTHS[kind];
+  widths.forEach((w, i) => sheet.setColumnWidth(i + 1, w));
+  sheet.setFrozenRows(1);
+  sheet.getRange(1, 1, 1, widths.length).setFontWeight('bold').setBackground('#0b1b38').setFontColor('#ffffff');
+  sheet.getRange(2, 1, 1000, widths.length).setWrap(true).setVerticalAlignment('top');
+  sheet.getRange(2, 1, 1000, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+}
+
+/**
+ * Run ONCE from the editor: moves training requests and course downloads that landed in
+ * "Unrecognized Submissions" as raw text into their own tabs, one value per column.
+ * Other rows stay where they are.
+ */
+function migrateTrainingFromUnrecognized() {
+  const src = getSpreadsheet().getSheetByName('Unrecognized Submissions');
+  if (!src || src.getLastRow() < 2) return 'Nothing to move.';
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const values = src.getRange(2, 1, src.getLastRow() - 1, 2).getValues();
+    const keep = []; let moved = 0;
+    values.forEach((row) => {
+      let p = null; try { p = JSON.parse(row[1]); } catch (_) {}
+      const handler = p && { training: handleTraining, download: handleDownload }[p.formType];
+      if (!handler) { keep.push(row); return; }
+      p.receivedAt = row[0] || new Date(); // keep the original time, send no email
+      handler(p);
+      moved++;
+    });
+    src.getRange(2, 1, src.getLastRow() - 1, 2).clearContent();
+    if (keep.length) src.getRange(2, 1, keep.length, 2).setValues(keep);
+    Logger.log('Moved ' + moved + ' row(s).');
+    return 'Moved ' + moved + ' row(s).';
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function handleRfp(payload) {
