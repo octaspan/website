@@ -37,6 +37,7 @@ const SHEETS = {
   rfp: 'RFP Submissions',
   partner: 'Partner Applications',
   feedback: 'FEEDBACK - Live Threat Snapshot',
+  training: 'Training Requests',
 };
 
 /** Column headers for each tab, in order. Keep in sync with the payloads in index.html. */
@@ -55,6 +56,11 @@ const HEADERS = {
     'Proposal Deadline', 'Other Firms Invited', 'File Links', 'File Count',
   ],
   feedback: ['Timestamp', 'First Name', 'Last Name', 'Company', 'Role', 'Email', 'Phone', 'Topic', 'Feedback', 'Consent (Privacy & Terms)', 'Page'],
+  training: [
+    'Timestamp', 'Reference', 'Programmes', 'Delivery Format', 'Learners', 'Experience Level', 'Preferred Start',
+    'Goals', 'First Name', 'Last Name', 'Email', 'Phone', 'Company', 'Job Title', 'Country/Region',
+    'Referral Source', 'Source Page',
+  ],
   partner: [
     'Timestamp', 'Partner Type', 'Company Name', 'Website', 'Company LinkedIn', 'Country', 'City',
     'Company Type', 'Company Size', 'Year Established', 'Contact Person', 'Designation',
@@ -89,6 +95,8 @@ function doPost(e) {
       handlePartner(payload);
     } else if (formType === 'feedback') {
       handleFeedback(payload);
+    } else if (formType === 'training') {
+      handleTraining(payload);
     } else {
       logUnknown(payload);
     }
@@ -244,6 +252,19 @@ function handleContact(payload) {
     payload.sourcePage || '',
   ]);
   notify('New contact message: ' + (payload.topic || ''), payload.email, []);
+}
+
+function handleTraining(payload) {
+  if (payload.companyWebsite) return; // honeypot
+  const sheet = getOrCreateSheet(SHEETS.training, HEADERS.training);
+  safeAppend(sheet, [
+    new Date(), clip(payload.reference, 40), clip((payload.programs || []).join('; '), 2000),
+    clip(payload.format, 60), clip(payload.learners, 10), clip(payload.level, 60), clip(payload.timing, 60),
+    clip(payload.goals, 3000), clip(payload.firstName, 80), clip(payload.lastName, 80), clip(payload.email, 160),
+    clip(payload.phone, 40), clip(payload.company, 160), clip(payload.jobTitle, 120), clip(payload.country, 60),
+    clip(payload.referralSource, 60), clip(payload.sourcePage, 300),
+  ]);
+  notify('New training request: ' + clip(payload.company, 120), payload.email, []);
 }
 
 function handleRfp(payload) {

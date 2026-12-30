@@ -131,6 +131,7 @@ function buildMobileAccordions(){
     {title:'Knowledge Hub', href:'knowledge.html', links:['Case Studies','Whitepapers & Research Reports','Infographics','Video Content','Podcasts','Free Tools','Downloadable Guides']},
     {title:'Training', href:'courses.html', links:[
       ['View the training catalog','courses.html#catalog'],
+      ['Request training','training-request.html'],
       ['Cyber Readiness','courses.html#fnd-101'],
       ['SOC & Detection Engineering','courses.html#def-401'],
       ['Forensics & Threat Hunting','courses.html#dfr-505'],
@@ -577,6 +578,49 @@ document.getElementById('rfpResetBtn').addEventListener('click', ()=>{
   goToStep(1);
 });
 renderWizardNav();
+}
+
+/* ---------------- TRAINING REQUEST FORM ---------------- */
+if(document.getElementById('trainingForm')){
+(function(){
+  const form = document.getElementById('trainingForm');
+  const msgEl = document.getElementById('trainingFormMsg');
+  const fail = (m)=>{ msgEl.textContent = m; msgEl.className = 'nl-msg show err'; };
+
+  // Arriving from a programme on the Training page pre-selects it
+  const wanted = new URLSearchParams(location.search).get('track');
+  const box = wanted && Array.from(form.querySelectorAll('[data-track]')).find(i=>i.dataset.track === wanted);
+  if(box){ box.checked = true; box.parentElement.classList.add('checked'); }
+
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    msgEl.textContent = ''; msgEl.className = 'nl-msg';
+    const fd = new FormData(form);
+    if(fd.get('companyWebsite')){ return; } // honeypot
+    const programs = fd.getAll('programs');
+    if(!programs.length) return fail(tr('Please select at least one programme.'));
+    const required = ['format','learners','firstName','lastName','email','company','country'];
+    if(required.some(r=>!String(fd.get(r)||'').trim())) return fail(tr('Please complete all required fields before submitting.'));
+    if(!(Number(fd.get('learners')) >= 1)) return fail(tr('Please enter the number of learners.'));
+    if(!/^\S+@\S+\.\S+$/.test(String(fd.get('email')).trim())) return fail(tr('Please enter a valid email address.'));
+    if(!document.getElementById('trPrivacy').checked) return fail(tr('Please accept the Privacy Policy to continue.'));
+
+    const btn = document.getElementById('trainingSubmitBtn');
+    btn.disabled = true; btn.textContent = tr('Sending...');
+    const ref = refNumber('TRN');
+    const payload = { formType:'training', reference: ref, programs, sourcePage:'training-request.html', submittedAt: new Date().toISOString() };
+    ['format','learners','level','timing','goals','firstName','lastName','email','phone','company','jobTitle','country','referralSource']
+      .forEach(k=>{ payload[k] = fd.get(k) || ''; });
+    const result = await submitToSheets(payload);
+    btn.disabled = false; btn.textContent = tr('Send training request');
+    if(!result.ok) return fail(result.message);
+    document.getElementById('confirmRefTraining').textContent = ref;
+    document.getElementById('confirmProgTraining').textContent = programs.map(p=>p.startsWith('OSP-') ? p.split(' ')[0] : p).join(', ');
+    form.style.display = 'none';
+    document.getElementById('trainingConfirm').style.display = 'block';
+    document.querySelector('.form-shell').scrollIntoView({block:'start'});
+  });
+})();
 }
 
 /* ---------------- Practice areas slider ---------------- */
