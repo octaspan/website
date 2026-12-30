@@ -685,3 +685,4 @@ body.loc-lock{overflow:hidden}
   .cat-table tr{border-bottom:8px solid var(--paper-alt);}
   .cat-table td::before{content:attr(data-label);display:block;font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;color:var(--steel);}
 }
+.cat-table a{color:var(--cyan-dark);font-weight:600;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;}

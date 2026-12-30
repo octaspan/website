@@ -198,7 +198,7 @@ window.addEventListener('hashchange', openTrackFromHash);
 window.addEventListener('load', openTrackFromHash);
 // Same-page links: close the menus, and reopen a track even if the hash is unchanged
 document.addEventListener('click', (e)=>{
-  if(!e.target.closest('a[href^="courses.html#"]')) return;
+  if(!e.target.closest('a[href^="courses.html#"], a[href^="#"]')) return;
   closeAllMega(); closeDrawer();
   setTimeout(openTrackFromHash, 0);
 });
