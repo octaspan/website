@@ -2,7 +2,7 @@
    Submits to the same Google Apps Script endpoint as the other forms (formType "feedback" -> "Website Feedback" sheet). */
 (function () {
   'use strict';
-  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbxwdbxvkAYqGoATIslrKesBJUMF-HVijXMhXWydKbzX4V-kgC2SPzawnJYhb-APr0WXUA/exec';
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyeSpufthHKVFwLHUCYt5nNOlS0jMy6rGQJNckpXzIKvMyEtR7XuHoTAU4TIQyiNH7ang/exec';
   var COOLDOWN_MS = 30000, KEY = 'octaspan_feedback_last';
 
   var css = '' +

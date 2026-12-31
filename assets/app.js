@@ -5,7 +5,7 @@ const tr = (s) => (window.OctaspanI18n ? OctaspanI18n.tr(s) : s);
    (see SETUP_GUIDE.md + google-apps-script/Code.gs).
    ============================================================ */
 const CONFIG = {
-  SHEETS_ENDPOINT: "https://script.google.com/macros/s/AKfycbxwdbxvkAYqGoATIslrKesBJUMF-HVijXMhXWydKbzX4V-kgC2SPzawnJYhb-APr0WXUA/exec",
+  SHEETS_ENDPOINT: "https://script.google.com/macros/s/AKfycbyeSpufthHKVFwLHUCYt5nNOlS0jMy6rGQJNckpXzIKvMyEtR7XuHoTAU4TIQyiNH7ang/exec",
   DEMO_MODE: false, // live: submissions go to Google Sheets / Drive
   MAX_FILE_MB: 25,
   ACCEPTED_EXT: ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.png', '.jpg', '.jpeg']
