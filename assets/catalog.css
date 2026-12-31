@@ -121,3 +121,10 @@ body.has-basket{padding-bottom:110px;}
 }
 @media (max-height:700px){.filterbar{position:static;}}
 .vs-card ul{list-style:disc;}
+.code-key{margin-top:32px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--cyan-dark);border-radius:6px;padding:22px 26px;box-shadow:0 4px 14px rgba(14,26,43,.07);display:grid;gap:16px;}
+.code-key h3{font-size:20px;margin:0 0 4px;}
+.code-key p{margin:0;font-size:15px;color:var(--ink);}
+.code-key ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px;}
+.code-key li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--radius);padding:6px 12px 6px 6px;font-size:14px;color:var(--ink);background:var(--paper);}
+.code-key li b{font:600 13px var(--font-mono);background:var(--ink);color:#fff;border-radius:var(--radius);padding:3px 8px;}
+.code-key .code-note{background:#FDF5E9;border:1px solid #EBC78F;border-radius:var(--radius);padding:12px 16px;}
