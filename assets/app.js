@@ -129,26 +129,7 @@ function buildMobileAccordions(){
     {title:'What We Do', href:'services.html', links:['Cyber Defense','Analytics & Automation','Cloud & Data Security','Identity Protection','Applications & DevSecOps Pipeline','Infrastructure & Zero Trust Architecture','Consulting & Strategy','Threat Intelligence']},
     {title:'Our Thinking', href:'insights.html', links:['Overview','Featured Research','Reports & Survey','Banking','Telecom']},
     {title:'Knowledge Hub', href:'knowledge.html', links:['Case Studies','Whitepapers & Research Reports','Infographics','Video Content','Podcasts','Free Tools','Downloadable Guides']},
-    {title:'Training', href:'courses.html', links:[
-      ['View the training catalog','courses.html#catalog'],
-      ['Request training','training-request.html'],
-      ['Cyber Readiness','courses.html#fnd-101'],
-      ['SOC & Detection Engineering','courses.html#def-401'],
-      ['Forensics & Threat Hunting','courses.html#dfr-505'],
-      ['Penetration Testing','courses.html#off-502'],
-      ['ICS/OT Defense','courses.html#ics-450'],
-      ['Cloud Security','courses.html#cld-510'],
-      ['AI & LLM Security','courses.html#aix-520'],
-      ['Architecture & Zero Trust','courses.html#arc-530'],
-      ['GRC Practice','courses.html#gov-310'],
-      ['Cyber Risk','courses.html#rsk-320'],
-      ['Security Audit','courses.html#asr-330'],
-      ['Compliance Readiness','courses.html#asr-340'],
-      ['Privacy & Data Protection','courses.html#prv-350'],
-      ['Resilience & Continuity','courses.html#res-360'],
-      ['Security Manager & CISO','courses.html#ldr-370'],
-      ['Board Tabletop','courses.html#ldr-701'],
-      ['Learning Paths','courses.html#paths'],['Corporate Training','courses.html?tab=corporate']]},
+    {title:'Training', href:'courses.html', links:[["View the training catalog", "courses.html#catalog"], ["SOC & Detection", "courses.html?track=def#catalog"], ["Offensive", "courses.html?track=off#catalog"], ["Forensics & Hunting", "courses.html?track=dfr#catalog"], ["Cloud, AI & Architecture", "courses.html?track=cld#catalog"], ["GRC & Leadership", "courses.html?track=gov#catalog"], ["ICS/OT", "courses.html?track=ics#catalog"], ["Foundation", "courses.html?track=fnd#catalog"], ["OSP-DEF-401 SOC Analyst", "courses.html#def-401"], ["OSP-OFF-502 Pentesting", "courses.html#off-502"], ["OSP-CLD-510 Cloud Security", "courses.html#cld-510"], ["OSP-AIX-520 AI Security", "courses.html#aix-520"], ["Virtual Live", "courses.html?format=virtual#catalog"], ["Offline Bootcamp", "courses.html?format=bootcamp#catalog"], ["Hybrid/On-Site", "courses.html?format=onsite#catalog"], ["Request training", "training-request.html"], ["Start an RFP", "contact.html?tab=rfp-form"], ["Corporate Training", "courses.html?tab=corporate"], ["Learning path", "courses.html#rail"], ["Virtual vs. on-site", "courses.html#formats"], ["Free Webinars and Workshop", "courses.html?tab=corporate"], ["NIST", "courses.html?std=nist#catalog"], ["ISO 27001", "courses.html?std=iso#catalog"], ["EU DORA/NIS2", "courses.html?std=eu#catalog"], ["US HIPAA/SOX", "courses.html?std=us#catalog"], ["India DPDP", "courses.html?std=dpdp#catalog"], ["APAC MAS TRM", "courses.html?std=mas#catalog"], ["Region crosswalk", "courses.html#crosswalk"]]},
   ];
   sections.forEach(sec=>{
     const div = document.createElement('div');
@@ -187,22 +168,6 @@ function tileScrollTo(elId){
   const el = document.getElementById(elId);
   if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
-
-/* ---------------- Training catalog: open the track named in the URL ---------------- */
-function openTrackFromHash(){
-  const el = location.hash && document.getElementById(location.hash.slice(1));
-  if(!el || !el.classList.contains('track')) return;
-  el.open = true;
-  el.scrollIntoView({block:'start'});
-}
-window.addEventListener('hashchange', openTrackFromHash);
-window.addEventListener('load', openTrackFromHash);
-// Same-page links: close the menus, and reopen a track even if the hash is unchanged
-document.addEventListener('click', (e)=>{
-  if(!e.target.closest('a[href^="courses.html#"], a[href^="#"]')) return;
-  closeAllMega(); closeDrawer();
-  setTimeout(openTrackFromHash, 0);
-});
 
 /* ---------------- Services matrix accordion ---------------- */
 document.querySelectorAll('.matrix-row').forEach(row=>{
@@ -634,9 +599,11 @@ if(document.getElementById('downloadForm')){
   const fail = (m)=>{ msgEl.textContent = m; msgEl.className = 'nl-msg show err'; };
   let course = null;
 
-  document.querySelectorAll('[data-download]').forEach(b=>b.addEventListener('click', ()=>{
+  document.addEventListener('click', (e)=>{ // delegated: the button lives in the syllabus drawer
+    const b = e.target.closest('[data-download]');
+    if(!b) return;
     const code = b.dataset.download;
-    course = { code, name: b.closest('.track').querySelector('.track-title strong').textContent };
+    course = { code, name: document.querySelector('#' + code.slice(4).toLowerCase() + ' .track-title strong').textContent };
     document.getElementById('dlCourse').textContent = code + ' · ' + course.name;
     // ready for one click again each time the form is completed
     link.href = 'assets/courses/' + code + '.pdf';
@@ -646,7 +613,7 @@ if(document.getElementById('downloadForm')){
     msgEl.textContent = ''; msgEl.className = 'nl-msg';
     form.style.display = 'block'; ready.style.display = 'none';
     dialog.showModal(); // typed details stay filled in for the next course
-  }));
+  });
   document.getElementById('dlClose').addEventListener('click', ()=> dialog.close());
 
   form.addEventListener('submit', async (e)=>{
@@ -680,6 +647,20 @@ if(document.getElementById('downloadForm')){
   });
 })();
 }
+
+/* ---------------- Training tracks carried into the RFP and request forms ---------------- */
+(function(){
+  const q = new URLSearchParams(location.search);
+  const picked = (q.get('tracks')||'').split(',').filter(t=>/^[a-z]{3}-\d{3}$/.test(t)).slice(0,4).map(t=>'OSP-'+t.toUpperCase());
+  const rfp = document.getElementById('rfpForm');
+  if(rfp && picked.length){
+    rfp.elements.servicesRequired.value = 'Training';
+    rfp.elements.projectTitle.value = 'Cybersecurity training: ' + picked.join(', ');
+    rfp.elements.businessChallenge.value = 'We would like a proposal for these Octaspan programmes: ' + picked.join(', ') + '.';
+  }
+  const goals = document.getElementById('tr-goals');
+  if(goals && q.get('pricing')) goals.value = 'Please compare per-seat and private cohort pricing.';
+})();
 
 /* ---------------- Practice areas slider ---------------- */
 (function(){

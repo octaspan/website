@@ -32,7 +32,7 @@ with sync_playwright() as p:
     src = browser.new_page(java_script_enabled=False)
     src.route('http**/*', lambda r: r.abort())
     src.goto((root / 'courses.html').as_uri())
-    tracks = src.eval_on_selector_all('details.track', '''els => els.map(t => ({
+    tracks = src.eval_on_selector_all('article.track', '''els => els.map(t => ({
         id: t.id,
         code: t.querySelector('.track-code').textContent,
         name: t.querySelector('.track-title strong').innerHTML,
