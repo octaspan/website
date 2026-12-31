@@ -22,7 +22,7 @@ th{background:#ECF1F7;-webkit-print-color-adjust:exact;print-color-adjust:exact;
 '''
 CSS += (':root{--ink:#0E1A2B;--navy:#132A46;--cyan-dark:#0083A3;--paper:#F6F8FB;--paper-alt:#ECF1F7;--line:#D9E1EC;--steel:#5B6B85;'
         "--amber:#D9902E;--radius:3px;--font-serif:'Source Serif 4',Georgia,serif;}" + (root / 'assets/diagrams.css').read_text(encoding='utf-8')
-        + '.dg{break-inside:avoid;margin-top:16px;} .dg-flow{grid-template-columns:repeat(3,minmax(0,1fr));} .dg-flow li+li::before{content:none;} .dg-heat th,.dg-heat td{border:0;font-size:7.5pt;padding:6px 2px;}')
+        + '.dg{break-inside:avoid;margin-top:16px;} .dg-flow{grid-template-columns:repeat(3,minmax(0,1fr));} .dg-flow li+li::before{content:none;} .dg-heat th,.dg-heat td{border:0;font-size:8pt;padding:3px 6px;}')
 NOTE = ('Programme outline. Labs, durations and access terms are confirmed at scoping. Standards and regulation mappings are '
         'indicative, not legal advice, and do not imply accreditation or endorsement by any standards body or regulator.<br>'
         '<strong>Octaspan Cybersecurity Solutions</strong> · www.octaspan.com · Enquiries@Octaspan.com')
@@ -39,7 +39,7 @@ with sync_playwright() as p:
         tagline: t.querySelector('.track-title span').innerHTML,
         facts: t.querySelector('.track-facts').innerHTML,
         diagram: t.querySelector('figure.dg').outerHTML,
-        tables: [...t.querySelectorAll('.table-scroll')].map(x => x.innerHTML),
+        tables: [...t.querySelectorAll('.track-body > .table-scroll')].map(x => x.innerHTML),
         strip: t.querySelector('.track-strip').innerHTML }))''')
     out = browser.new_page()
     for t in tracks:
