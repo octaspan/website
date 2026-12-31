@@ -638,8 +638,11 @@ if(document.getElementById('downloadForm')){
     const code = b.dataset.download;
     course = { code, name: b.closest('.track').querySelector('.track-title strong').textContent };
     document.getElementById('dlCourse').textContent = code + ' · ' + course.name;
+    // ready for one click again each time the form is completed
     link.href = 'assets/courses/' + code + '.pdf';
     link.setAttribute('download', code + '.pdf');
+    link.removeAttribute('aria-disabled');
+    link.textContent = tr('Download PDF');
     msgEl.textContent = ''; msgEl.className = 'nl-msg';
     form.style.display = 'block'; ready.style.display = 'none';
     dialog.showModal(); // typed details stay filled in for the next course
@@ -667,7 +670,13 @@ if(document.getElementById('downloadForm')){
     btn.disabled = false; btn.textContent = tr('Get the PDF');
     if(!result.ok) return fail(result.message);
     form.style.display = 'none'; ready.style.display = 'block';
-    link.click();
+  });
+
+  // The download starts only when the visitor clicks, and only once
+  link.addEventListener('click', ()=>{
+    link.setAttribute('aria-disabled', 'true');
+    link.textContent = tr('Download started');
+    setTimeout(()=>link.removeAttribute('href'), 0); // after the browser has picked up the file
   });
 })();
 }
