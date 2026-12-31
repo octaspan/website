@@ -648,18 +648,10 @@ if(document.getElementById('downloadForm')){
 })();
 }
 
-/* ---------------- Training tracks carried into the RFP and request forms ---------------- */
+/* ---------------- "Compare pricing" link into the training request form ---------------- */
 (function(){
-  const q = new URLSearchParams(location.search);
-  const picked = (q.get('tracks')||'').split(',').filter(t=>/^[a-z]{3}-\d{3}$/.test(t)).slice(0,4).map(t=>'OSP-'+t.toUpperCase());
-  const rfp = document.getElementById('rfpForm');
-  if(rfp && picked.length){
-    rfp.elements.servicesRequired.value = 'Training';
-    rfp.elements.projectTitle.value = 'Cybersecurity training: ' + picked.join(', ');
-    rfp.elements.businessChallenge.value = 'We would like a proposal for these Octaspan programmes: ' + picked.join(', ') + '.';
-  }
   const goals = document.getElementById('tr-goals');
-  if(goals && q.get('pricing')) goals.value = 'Please compare per-seat and private cohort pricing.';
+  if(goals && new URLSearchParams(location.search).get('pricing')) goals.value = 'Please compare per-seat and private cohort pricing.';
 })();
 
 /* ---------------- Practice areas slider ---------------- */

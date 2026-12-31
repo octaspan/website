@@ -1,4 +1,4 @@
-/* Training catalog: filters, views, syllabus drawer, RFP basket, region tabs */
+/* Training catalog: filters, views, syllabus drawer, region tabs */
 (function(){
   const grid = document.getElementById('cardGrid');
   if(!grid) return;
@@ -59,53 +59,9 @@
   const openFromHash = ()=> openDrawer(location.hash.slice(1));
   window.addEventListener('hashchange', openFromHash);
 
-  /* ---- RFP basket: 2 to 4 programmes ---- */
-  const STORE = 'octaspan-rfp-basket';
-  let picks = [];
-  try { picks = JSON.parse(localStorage.getItem(STORE)||'[]').filter(i=>byId[i]).slice(0,4); } catch(e){}
-  const label = (id)=> byId[id].querySelector('.track-code').textContent;
-  function basket(){
-    try { localStorage.setItem(STORE, JSON.stringify(picks)); } catch(e){}
-    document.querySelectorAll('[data-pick]').forEach(i=>{ i.checked = picks.includes(i.dataset.pick); i.disabled = !i.checked && picks.length >= 4; });
-    $('basket').hidden = !picks.length;
-    document.body.classList.toggle('has-basket', picks.length > 0);
-    $('basketCount').textContent = picks.length + ' / 4' + (picks.length < 2 ? ' · ' + t('add at least one more') : picks.length === 4 ? ' · ' + t('basket full') : '');
-    $('basketList').innerHTML = picks.map(i=>'<li>'+label(i)+' <button type="button" data-drop="'+i+'" aria-label="Remove '+label(i)+'">&times;</button></li>').join('');
-    const rfp = $('basketRfp');
-    if(picks.length >= 2){ rfp.href = 'contact.html?tab=rfp-form&tracks=' + picks.join(','); rfp.removeAttribute('aria-disabled'); }
-    else { rfp.removeAttribute('href'); rfp.setAttribute('aria-disabled','true'); }
-  }
-  $('basketExport').addEventListener('click', ()=>{
-    const lines = ['Octaspan training - summary brief', new Date().toISOString().slice(0,10), ''];
-    picks.forEach(i=>{
-      const c = byId[i];
-      lines.push(label(i) + '  ' + c.querySelector('.track-title strong').textContent, c.querySelector('.track-title span').textContent,
-        ...Array.from(c.querySelectorAll('.card-meta .chip')).map(x=>'- ' + x.textContent), 'Audience: ' + c.querySelector('.card-aud').textContent, '');
-    });
-    lines.push('Programme outlines. Labs, durations and access terms are confirmed at scoping.', 'www.octaspan.com  Enquiries@Octaspan.com');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], {type:'text/plain'}));
-    a.download = 'Octaspan-training-brief.txt'; document.body.appendChild(a); a.click(); a.remove();
-  });
-  document.addEventListener('change', (e)=>{
-    const i = e.target.closest('[data-pick]'); if(!i) return;
-    picks = picks.filter(x=>x !== i.dataset.pick);
-    if(i.checked && picks.length < 4) picks.push(i.dataset.pick);
-    basket();
-  });
-
-  /* ---- sit above the cookie banner until it is answered ---- */
-  const cookie = $('cookieBanner');
-  if(cookie){
-    const lift = ()=>{ $('basket').style.bottom = (cookie.classList.contains('show') ? cookie.offsetHeight : 0) + 'px'; };
-    new MutationObserver(lift).observe(cookie, {attributes:true});
-    window.addEventListener('resize', lift); lift();
-  }
-
   /* ---- clicks ---- */
   document.addEventListener('click', (e)=>{
     const open = e.target.closest('[data-open]'); if(open) return openDrawer(open.dataset.open);
-    const drop = e.target.closest('[data-drop]'); if(drop){ picks = picks.filter(x=>x !== drop.dataset.drop); return basket(); }
     const pill = e.target.closest('[data-filter]');
     if(pill){ const set = active[pill.dataset.filter], v = pill.dataset.value; set.has(v) ? set.delete(v) : set.add(v); return apply(); }
     const v = e.target.closest('.view'); if(v) return setView(v.dataset.view);
@@ -142,5 +98,5 @@
   const header = document.querySelector('header.masthead');
   const measure = ()=> document.documentElement.style.setProperty('--header-h', (header ? header.offsetHeight : 0) + 'px');
   window.addEventListener('resize', measure); window.addEventListener('load', ()=>{ measure(); openFromHash(); });
-  measure(); fromUrl(new URLSearchParams(location.search)); basket();
+  measure(); fromUrl(new URLSearchParams(location.search));
 })();
