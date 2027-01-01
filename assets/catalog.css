@@ -145,3 +145,5 @@ html.no-scroll{overflow:hidden;}
 .course-hero .breadcrumb a,.course-hero .eyebrow{color:var(--cyan);}
 .course-hero img{width:100%;height:auto;border-radius:6px;border:1px solid var(--line-dark);}
 @media (max-width:900px){.course-hero .wrap{grid-template-columns:minmax(0,1fr);gap:24px;}}
+.card-art.photo{padding:0;}
+.card-art.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;}
