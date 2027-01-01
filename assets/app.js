@@ -648,8 +648,15 @@ if(document.getElementById('downloadForm')){
 })();
 }
 
-/* ---------------- "Compare pricing" link into the training request form ---------------- */
+/* ---------------- Programme codes and pricing question carried into the forms ---------------- */
 (function(){
+  const picked = (new URLSearchParams(location.search).get('tracks')||'').split(',').filter(t=>/^[a-z]{3}-\d{3}$/.test(t)).map(t=>'OSP-'+t.toUpperCase());
+  const rfp = document.getElementById('rfpForm');
+  if(rfp && picked.length){
+    rfp.elements.servicesRequired.value = 'Training';
+    rfp.elements.projectTitle.value = 'Cybersecurity training: ' + picked.join(', ');
+    rfp.elements.businessChallenge.value = 'We would like a proposal for these Octaspan programmes: ' + picked.join(', ') + '.';
+  }
   const goals = document.getElementById('tr-goals');
   if(goals && new URLSearchParams(location.search).get('pricing')) goals.value = 'Please compare per-seat and private cohort pricing.';
 })();

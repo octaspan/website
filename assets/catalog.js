@@ -11,17 +11,35 @@
   let view = 'role';
 
   /* ---- filters: OR within a group, AND across groups ---- */
+  const has = (c,k,v)=> (c.dataset[k]||'').split(' ').includes(v);
+  const matches = (c,skip)=> Object.entries(active).every(([k,set])=> k === skip || !set.size || [...set].some(v=>has(c,k,v)));
+  const pills = Array.from(document.querySelectorAll('[data-filter]'));
+  pills.forEach(p=>{ const n = document.createElement('span'); n.className = 'n'; p.appendChild(n); });
+  function counts(){ // what each pill would show, given the other groups
+    pills.forEach(p=>{
+      const k = p.dataset.filter, v = p.dataset.value, on = active[k].has(v);
+      const n = cards.filter(c=>matches(c,k) && has(c,k,v)).length;
+      p.querySelector('.n').textContent = n;
+      p.disabled = !n && !on;
+      p.setAttribute('aria-pressed', on);
+    });
+  }
+  function emptyState(n){
+    $('catalogEmpty').hidden = n > 0;
+    $('catalogEmpty').innerHTML = n ? '' : '<h3>' + t('No programme matches those filters.') + '</h3><p>' + t('Clear the filters, or tell us what you need and we will scope it.') + '</p><p><button type="button" class="btn btn-outline btn-sm" data-clear>' + t('Clear all filters') + '</button> <a class="btn btn-dark btn-sm" href="training-request.html">' + t('Request custom scoping') + '</a></p>';
+  }
+  function clearAll(){ Object.values(active).forEach(s=>s.clear()); apply(); }
   function apply(){
     let n = 0;
     cards.forEach(c=>{
-      const ok = Object.entries(active).every(([k,set])=> !set.size || (c.dataset[k]||'').split(' ').some(v=>set.has(v)));
+      const ok = matches(c);
       c.hidden = !ok; if(ok) n++;
       document.querySelector('[data-row="'+c.id+'"]').hidden = !ok;
     });
-    document.querySelectorAll('[data-filter]').forEach(p=>p.setAttribute('aria-pressed', active[p.dataset.filter].has(p.dataset.value)));
+    counts();
     $('filterCount').textContent = n + ' ' + t(n === 1 ? 'programme' : 'programmes');
     $('filterClear').hidden = !Object.values(active).some(s=>s.size);
-    $('catalogEmpty').hidden = n > 0;
+    emptyState(n);
     grid.hidden = view === 'delivery' || !n;
     $('deliveryView').hidden = view !== 'delivery' || !n;
   }
@@ -34,7 +52,7 @@
   }
   function fromUrl(params){
     Object.values(active).forEach(s=>s.clear());
-    Object.entries(KEYS).forEach(([k,name])=>{ const v = params.get(name); if(v) active[k].add(v); });
+    Object.entries(KEYS).forEach(([k,name])=>{ const v = params.get(name); if(v && pills.some(p=>p.dataset.filter === k && p.dataset.value === v)) active[k].add(v); }); // unknown values are ignored
     setView(active.ind.size ? 'industry' : 'role');
   }
 
@@ -46,6 +64,9 @@
     $('sylTitle').textContent = c.querySelector('.track-title strong').textContent;
     $('sylBody').innerHTML = c.querySelector('.track-detail').innerHTML;
     drawer.className = 'syl fam-' + c.dataset.fam;
+    const actions = $('sylBody').querySelector('.track-actions'); // carries this exact code into the RFP form
+    if(actions) actions.insertAdjacentHTML('beforeend', '<a class="btn btn-outline btn-sm" href="contact.html?tab=rfp-form&amp;tracks=' + id + '">' + t('Start an RFP') + '</a>');
+    $('sylBody').querySelectorAll('.table-scroll').forEach(w=>{ w.tabIndex = 0; w.setAttribute('role','region'); w.setAttribute('aria-label', t('Scrollable table')); });
     if(!drawer.open) drawer.showModal();
     drawer.scrollTop = 0;
     document.documentElement.classList.add('no-scroll');
@@ -61,6 +82,16 @@
 
   /* ---- clicks ---- */
   document.addEventListener('click', (e)=>{
+    const jump = e.target.closest('[data-jump]');
+    if(jump){
+      e.preventDefault();
+      const card = byId[jump.dataset.jump];
+      if(view === 'delivery') setView('role');
+      if(card.hidden) clearAll();
+      card.tabIndex = -1; card.focus({preventScroll:true}); card.scrollIntoView();
+      return;
+    }
+    if(e.target.closest('[data-clear]')) return clearAll();
     const open = e.target.closest('[data-open]'); if(open) return openDrawer(open.dataset.open);
     const pill = e.target.closest('[data-filter]');
     if(pill){ const set = active[pill.dataset.filter], v = pill.dataset.value; set.has(v) ? set.delete(v) : set.add(v); return apply(); }
@@ -76,7 +107,7 @@
     else if(target && $(target)){ e.preventDefault(); closeMenus(); $(target).scrollIntoView(); }
   });
   function closeMenus(){ if(typeof closeAllMega === 'function') closeAllMega(); if(typeof closeDrawer === 'function') closeDrawer(); }
-  $('filterClear').addEventListener('click', ()=>{ Object.values(active).forEach(s=>s.clear()); apply(); });
+  $('filterClear').addEventListener('click', clearAll);
   $('filterToggle').addEventListener('click', ()=>{
     const open = $('filterbar').classList.toggle('open'); $('filterToggle').setAttribute('aria-expanded', open);
   });
@@ -96,7 +127,11 @@
 
   /* ---- keep the filter bar just under the sticky header ---- */
   const header = document.querySelector('header.masthead');
-  const measure = ()=> document.documentElement.style.setProperty('--header-h', (header ? header.offsetHeight : 0) + 'px');
+  const measure = ()=>{
+    document.documentElement.style.setProperty('--header-h', (header ? header.offsetHeight : 0) + 'px');
+    const bar = $('filterbar'); // jump targets must clear the bar too, when it is sticky
+    document.documentElement.style.setProperty('--bar-h', (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 'px');
+  };
   window.addEventListener('resize', measure); window.addEventListener('load', ()=>{ measure(); openFromHash(); });
   measure(); fromUrl(new URLSearchParams(location.search));
 })();
