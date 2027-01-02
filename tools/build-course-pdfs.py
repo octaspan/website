@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the course detail PDFs in assets/courses/ from the programmes on courses.html.
 Run from the repository root after editing any programme:  python3 tools/build-course-pdfs.py"""
-import base64, pathlib
+import base64, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 root = pathlib.Path(__file__).resolve().parent.parent
@@ -38,15 +38,18 @@ with sync_playwright() as p:
         name: t.querySelector('.track-title strong').innerHTML,
         tagline: t.querySelector('.track-title span').innerHTML,
         facts: t.querySelector('.track-facts').innerHTML,
-        diagram: t.querySelector('figure.dg').outerHTML,
+        diagram: t.querySelector('figure.dg')?.outerHTML || '',
+        note: t.querySelector('.syl-note')?.outerHTML || '',
         tables: [...t.querySelectorAll('.track-body > .table-scroll')].map(x => x.innerHTML),
         strip: t.querySelector('.track-strip').innerHTML }))''')
     out = browser.new_page()
+    if sys.argv[1:]:  # optional course codes: rebuild only those
+        tracks = [t for t in tracks if t['code'] in sys.argv[1:]]
     for t in tracks:
         out.set_content(f'''<!doctype html><meta charset="utf-8"><title>{t['code']} {t['name']}</title><style>{CSS}</style>
 <header><img src="{logo}" alt="Octaspan"><span>Course details</span></header>
 <div class="code">{t['code']}</div><h1>{t['name']}</h1><p class="tagline">{t['tagline']}</p>
-<dl>{t['facts']}</dl>{t['diagram']}<h2>Syllabus</h2>{t['tables'][0]}<h2>Delivery options</h2>{t['tables'][1]}
+<dl>{t['facts']}</dl>{t['diagram']}<h2>Syllabus</h2>{t['note'] or t['tables'][0]}<h2>Delivery options</h2>{t['tables'][-1]}
 <h2>Standards and regulations</h2><dl>{t['strip']}</dl><p class="note">{NOTE}</p>''', wait_until='load')
         out.pdf(path=str(root / f"assets/courses/{t['code']}.pdf"), prefer_css_page_size=True, print_background=True)
     browser.close()

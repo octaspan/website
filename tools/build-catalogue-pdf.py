@@ -22,13 +22,13 @@ with sync_playwright() as p:
     page.goto((ROOT / 'courses.html').as_uri())
     page.set_default_timeout(20000)
     tracks = page.evaluate(READ)
-    assert len(tracks) == 16, len(tracks)
+    assert len(tracks) == 17, len(tracks)
     e = lambda s: s.replace('&', '&amp;').replace('<', '&lt;')
     body = ''.join(
         f"<article><h2>{t['code']} · {e(t['name'])} <span>· {t['level']}</span></h2><p>{e(t['tag'])}</p>"
         f"<p><b>Duration:</b> {e(' · '.join(t['time']))}</p><p><b>For:</b> {e(t['aud'])}</p>"
         f"<p><b>Global standards:</b> {e(t['glob'])}</p><p><b>Regional regulations:</b> {e(t['reg'])}</p></article>" for t in tracks)
-    page.set_content(CSS + '<h1>Octaspan Training Catalogue</h1><p>Fifteen role tracks and a board programme. Programme outlines: labs, durations and access terms are confirmed at scoping. '
+    page.set_content(CSS + '<h1>Octaspan Training Catalogue</h1><p>Sixteen role tracks and a board programme. Programme outlines: labs, durations and access terms are confirmed at scoping. '
         'Standards and regulation mappings are curriculum alignment, not legal advice or official accreditation.</p>' + body
         + '<p>www.octaspan.com · Enquiries@Octaspan.com</p>')
     page.pdf(path=str(OUT), format='A4', print_background=True, display_header_footer=True, header_template='<span></span>',
